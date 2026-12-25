@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بازی ضرب ۸ | zarb8-game</title>
+  <style>
+    :root {
+      --bg: #f4f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #0369a1;
+      --tag-bg: #e0f2fe;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 4px 0 16px; font-size: 24px; }
+    .fish-group {
+      font-size: 30px;
+      letter-spacing: 4px;
+      margin: 12px 0 6px;
+      min-height: 44px;
+      line-height: 1.4;
+    }
+    .fish-name {
+      display: inline-block;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .question {
+      font-size: 34px;
+      font-weight: 700;
+      margin: 10px 0 18px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    button.opt {
+      padding: 16px;
+      font-size: 22px;
+      font-weight: 700;
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.opt:active { transform: scale(0.98); }
+    .status {
+      margin-top: 16px;
+      min-height: 28px;
+      font-weight: 600;
+    }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #eef2f7;
+    }
+    .dedication {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="badge">جدول ضرب ۸ • دنیای ماهی‌ها</div>
+    <h1>بازی ضرب ۸</h1>
+    <div id="fish-group" class="fish-group" aria-label="گروه ماهی‌ها"></div>
+    <div id="fish-name" class="fish-name" aria-live="polite"></div>
+    <div id="question" class="question">8 × 1 = ?</div>
+    <div id="options" class="options"></div>
+    <div id="status" class="status"></div>
+    <div class="meta">
+      <span>امتیاز: <strong id="score">0</strong></span>
+      <span>مرحله: <strong id="round">1</strong></span>
+    </div>
+    <div class="dedication">هدیه به امام زمان (عج) صلوات</div>
+  </main>
+
+  <script>
+    // هر ضرب (۱ تا ۱۰) یک نوع ماهی اختصاصی همراه با نام آن دارد
+    const FISH_BY_FACTOR = {
+      1:  { icon: '🐟', name: 'ماهی ساده' },
+      2:  { icon: '🐠', name: 'ماهی استوایی' },
+      3:  { icon: '🐡', name: 'بادکنک‌ماهی' },
+      4:  { icon: '🦈', name: 'کوسه' },
+      5:  { icon: '🐬', name: 'دلفین' },
+      6:  { icon: '🐳', name: 'نهنگ آبی' },
+      7:  { icon: '🐋', name: 'نهنگ گوژپشت' },
+      8:  { icon: '🐙', name: 'هشت‌پا' },
+      9:  { icon: '🦑', name: 'ماهی مرکب' },
+      10: { icon: '🦀', name: 'خرچنگ دریایی' }
+    };
+
+    let audioCtx = null;
+    let score = 0;
+    let round = 1;
+    let currentFactor = 1;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playFeedbackSound(isError = true) {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      if (isError) {
+        const pulses = [
+          { offset: 0, startFreq: 310, endFreq: 185, dur: 0.28 },
+          { offset: 0.30, startFreq: 250, endFreq: 135, dur: 0.36 }
+        ];
+        pulses.forEach((p) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(p.startFreq, now + p.offset);
+          osc.frequency.exponentialRampToValueAtTime(p.endFreq, now + p.offset + p.dur * 0.9);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1050, now + p.offset);
+
+          gain.gain.setValueAtTime(0.001, now + p.offset);
+          gain.gain.linearRampToValueAtTime(0.28, now + p.offset + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + p.offset + p.dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + p.offset);
+          osc.stop(now + p.offset + p.dur + 0.03);
+        });
+      } else {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.24);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+    }
+
+    function generateQuestion() {
+      currentFactor = Math.floor(Math.random() * 10) + 1;
+      const correct = 8 * currentFactor;
+      const fish = FISH_BY_FACTOR[currentFactor];
+
+      document.getElementById('fish-group').textContent =
+        Array.from({ length: currentFactor }, () => fish.icon).join(' ');
+      document.getElementById('fish-name').textContent = fish.name;
+      document.getElementById('question').textContent = `8 × ${currentFactor} = ?`;
+      document.getElementById('round').textContent = round;
+
+      const choices = new Set([correct]);
+      while (choices.size < 4) {
+        const delta = (Math.floor(Math.random() * 4) + 1) * 8 * (Math.random() < 0.5 ? -1 : 1);
+        const candidate = correct + delta;
+        if (candidate > 0) choices.add(candidate);
+      }
+
+      const optionsEl = document.getElementById('options');
+      optionsEl.innerHTML = '';
+      Array.from(choices)
+        .sort(() => Math.random() - 0.5)
+        .forEach((value) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt';
+          btn.textContent = value;
+          btn.addEventListener('click', () => handleAnswer(value, correct, fish.name));
+          optionsEl.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(value, correct, fishName) {
+      const statusEl = document.getElementById('status');
+      if (value === correct) {
+        score += 10;
+        round += 1;
+        document.getElementById('score').textContent = score;
+        statusEl.textContent = `آفرین! ${fishName}‌ها درست شمرده شدند.`;
+        statusEl.className = 'status ok';
+        playFeedbackSound(false);
+        setTimeout(() => {
+          statusEl.textContent = '';
+          generateQuestion();
+        }, 650);
+      } else {
+        statusEl.textContent = `دوباره تلاش کن؛ ${currentFactor} دسته ${fishName} است.`;
+        statusEl.className = 'status err';
+        playFeedbackSound(true);
+      }
+    }
+
+    generateQuestion();
+  </script>
+</body>
+</html>
