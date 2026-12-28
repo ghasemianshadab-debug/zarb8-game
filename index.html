@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بازی جدول ضرب ۸ • دنیای ماهی‌ها</title>
+  <style>
+    :root {
+      --bg-1: #e0f2fe;
+      --bg-2: #f0f9ff;
+      --card: rgba(255, 255, 255, 0.96);
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #7c3aed;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --border: #cbd5e1;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.35), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.28), transparent 42%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 24px 20px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.off { opacity: 0.6; background: #f1f5f9; }
+
+    h1 {
+      margin: 4px 0 10px;
+      text-align: center;
+      font-size: 1.65rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cats {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25);
+    }
+
+    .stage {
+      background: linear-gradient(180deg, #f8fafc, #eff6ff);
+      border: 1px solid #dbeafe;
+      border-radius: 22px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      transition: transform 0.25s ease;
+    }
+
+    .stage.shake { animation: shake 0.36s ease; }
+    .stage.pop { animation: pop 0.35s ease; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .fishes {
+      min-height: 54px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .fishes span {
+      display: inline-block;
+      animation: swim 2.4s ease-in-out infinite;
+    }
+
+    .fishes span:nth-child(even) { animation-delay: 0.5s; }
+
+    @keyframes swim {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .category-label {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .equation {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 2.15rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #0f172a;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .opt-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 18px;
+      padding: 16px 10px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .opt-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .opt-btn:active { transform: scale(0.97); }
+    .opt-btn.ok { background: #dcfce7; border-color: var(--ok); color: #14532d; }
+    .opt-btn.bad { background: #fee2e2; border-color: var(--bad); color: #7f1d1d; }
+
+    .feedback {
+      min-height: 28px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .feedback.ok { color: var(--ok); }
+    .feedback.bad { color: var(--bad); }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .creator {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.3rem;
+      animation: floatUp 0.9s ease-out forwards;
+      z-index: 99;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-75px) scale(1.3); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <span class="badge">جدول ضرب ۸ • دنیای ماهی‌ها</span>
+      <div class="controls">
+        <button id="soundBtn" class="icon-btn" type="button">🔊 صدا روشن</button>
+        <button id="resetBtn" class="icon-btn" type="button">↻ شروع مجدد</button>
+      </div>
+    </div>
+
+    <h1>بازی ضرب ۸</h1>
+
+    <div class="cats" id="catsBar">
+      <button class="cat-pill active" data-cat="all" type="button">همه دسته‌ها</button>
+      <button class="cat-pill" data-cat="tropical" type="button">ماهی استوایی</button>
+      <button class="cat-pill" data-cat="puffer" type="button">بادکنک‌ماهی</button>
+      <button class="cat-pill" data-cat="octopus" type="button">هشت‌پا</button>
+    </div>
+
+    <section class="stage" id="stage">
+      <div class="fishes" id="fishes"></div>
+      <div class="category-label" id="categoryLabel">دسته: ماهی استوایی</div>
+      <div class="equation" id="equation">8 × 1 = ?</div>
+    </section>
+
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="stats">
+      <span id="levelText">مرحله: 1</span>
+      <span id="streakText">رکورد متوالی: 0</span>
+      <span id="scoreText">امتیاز: 0</span>
+    </div>
+
+    <div class="footer-note">
+      <div>هدیه به امام زمان (عج) صلوات</div>
+      <div class="creator">طراحی و توسعه: شاداب قاسمیان</div>
+    </div>
+  </main>
+
+  <script>
+    const CATEGORIES = {
+      tropical: { name: "ماهی استوایی", icon: "🐠" },
+      puffer:   { name: "بادکنک‌ماهی", icon: "🐡" },
+      octopus:  { name: "هشت‌پا", icon: "🐙" }
+    };
+
+    const state = {
+      multiplier: 1,
+      score: 0,
+      streak: 0,
+      level: 1,
+      category: "all",
+      soundOn: true,
+      locked: false,
+      currentAnswer: 8,
+      currentCatKey: "tropical"
+    };
+
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundOn) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!audioCtx) audioCtx = new AudioContext();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === "ok") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } else {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(130, now + 0.22);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      }
+    }
+
+    function spawnBurst(x, y, emoji) {
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement("div");
+        el.className = "particle";
+        el.textContent = emoji;
+        el.style.left = (x + (Math.random() * 90 - 45)) + "px";
+        el.style.top = (y + (Math.random() * 30 - 15)) + "px";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 920);
+      }
+    }
+
+    function buildChoices(correct) {
+      const set = new Set([correct]);
+      const pool = [8, 16, 24, 32, 40, 48, 56, 64, 72, 80];
+      while (set.size < 4) {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick !== correct) set.add(pick);
+      }
+      return Array.from(set).sort(() => Math.random() - 0.5);
+    }
+
+    function renderQuestion() {
+      state.locked = false;
+      const keys = Object.keys(CATEGORIES);
+      state.currentCatKey = state.category === "all"
+        ? keys[Math.floor(Math.random() * keys.length)]
+        : state.category;
+
+      const cat = CATEGORIES[state.currentCatKey];
+      state.multiplier = Math.floor(Math.random() * 10) + 1;
+      state.currentAnswer = state.multiplier * 8;
+
+      const fishesEl = document.getElementById("fishes");
+      fishesEl.innerHTML = "";
+      const visualCount = Math.min(state.multiplier, 8);
+      for (let i = 0; i < visualCount; i++) {
+        const span = document.createElement("span");
+        span.textContent = cat.icon;
+        fishesEl.appendChild(span);
+      }
+
+      document.getElementById("categoryLabel").textContent = `دسته: ${cat.name}`;
+      document.getElementById("equation").textContent = `8 × ${state.multiplier} = ?`;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "feedback";
+
+      const optionsEl = document.getElementById("options");
+      optionsEl.innerHTML = "";
+
+      buildChoices(state.currentAnswer).forEach((val) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.type = "button";
+        btn.textContent = val;
+        btn.addEventListener("click", (e) => handleAnswer(val, btn, e));
+        optionsEl.appendChild(btn);
+      });
+
+      updateStats();
+    }
+
+    function handleAnswer(val, btn, e) {
+      if (state.locked) return;
+      state.locked = true;
+
+      const stage = document.getElementById("stage");
+      const feedback = document.getElementById("feedback");
+      const cat = CATEGORIES[state.currentCatKey];
+
+      stage.classList.remove("shake", "pop");
+
+      if (val === state.currentAnswer) {
+        btn.classList.add("ok");
+        state.score += 10;
+        state.streak += 1;
+        state.level = Math.floor(state.score / 50) + 1;
+        feedback.textContent = `آفرین! ${state.multiplier} دسته ${cat.name} می‌شود ${state.currentAnswer}.`;
+        feedback.className = "feedback ok";
+        void stage.offsetWidth;
+        stage.classList.add("pop");
+        playTone("ok");
+        spawnBurst(e.clientX || 200, e.clientY || 300, "⭐");
+      } else {
+        btn.classList.add("bad");
+        state.streak = 0;
+        feedback.textContent = `دوباره تلاش کن؛ ${state.multiplier} دسته ${cat.name} برابر ${state.currentAnswer} است.`;
+        feedback.className = "feedback bad";
+        void stage.offsetWidth;
+        stage.classList.add("shake");
+        playTone("bad");
+        document.querySelectorAll(".opt-btn").forEach((el) => {
+          if (Number(el.textContent) === state.currentAnswer) el.classList.add("ok");
+        });
+      }
+
+      updateStats();
+      setTimeout(renderQuestion, 1150);
+    }
+
+    function updateStats() {
+      document.getElementById("levelText").textContent = `مرحله: ${state.level}`;
+      document.getElementById("streakText").textContent = `رکورد متوالی: ${state.streak}`;
+      document.getElementById("scoreText").textContent = `امتیاز: ${state.score}`;
+    }
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      const btn = document.getElementById("soundBtn");
+      btn.textContent = state.soundOn ? "🔊 صدا روشن" : "🔇 صدا خاموش";
+      btn.classList.toggle("off", !state.soundOn);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.score = 0;
+      state.streak = 0;
+      state.level = 1;
+      renderQuestion();
+    });
+
+    document.querySelectorAll(".cat-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".cat-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        state.category = pill.dataset.cat;
+        renderQuestion();
+      });
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
