@@ -151,46 +151,60 @@
     }
 
     .fishes {
-      min-height: 54px;
+      min-height: 60px;
       display: flex;
       justify-content: center;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       font-size: 2rem;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .fishes span {
-      display: inline-block;
-      animation: swim 2.4s ease-in-out infinite;
+    .group-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 14px;
+      padding: 5px 9px;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.08);
+      animation: swim 2.6s ease-in-out infinite;
     }
 
-    .fishes span:nth-child(even) { animation-delay: 0.5s; }
+    .group-chip:nth-child(even) { animation-delay: 0.45s; }
+
+    .group-chip small {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
+    }
 
     @keyframes swim {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-5px); }
     }
 
     .category-label {
       display: inline-block;
       background: #fff;
-      border: 1px solid #cbd5e1;
-      color: #0f172a;
-      padding: 4px 14px;
+      border: 1.5px solid #93c5fd;
+      color: #0369a1;
+      padding: 6px 16px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.95rem;
+      font-weight: 800;
       margin-bottom: 10px;
     }
 
     .equation {
       direction: ltr;
       unicode-bidi: isolate;
-      font-size: 2.15rem;
+      font-size: 2.25rem;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 2px;
       color: #0f172a;
     }
 
@@ -207,7 +221,7 @@
       color: var(--ink);
       border-radius: 18px;
       padding: 16px 10px;
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       font-weight: 800;
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
@@ -221,8 +235,8 @@
     .feedback {
       min-height: 28px;
       text-align: center;
-      font-weight: 700;
-      font-size: 0.95rem;
+      font-weight: 800;
+      font-size: 0.96rem;
       margin-bottom: 12px;
     }
 
@@ -249,21 +263,28 @@
     }
 
     .creator {
-      font-weight: 700;
+      font-weight: 800;
       color: var(--accent);
     }
 
-    .particle {
+    .confetti {
       position: fixed;
+      top: -20px;
       pointer-events: none;
-      font-size: 1.3rem;
-      animation: floatUp 0.9s ease-out forwards;
-      z-index: 99;
+      z-index: 9999;
+      font-size: 1.35rem;
+      animation: fallDown linear forwards;
     }
 
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.9); }
-      100% { opacity: 0; transform: translateY(-75px) scale(1.3); }
+    @keyframes fallDown {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0.15;
+      }
     }
   </style>
 </head>
@@ -288,8 +309,8 @@
 
     <section class="stage" id="stage">
       <div class="fishes" id="fishes"></div>
-      <div class="category-label" id="categoryLabel">دسته: ماهی استوایی</div>
-      <div class="equation" id="equation">8 × 1 = ?</div>
+      <div class="category-label" id="categoryLabel">1 دسته 8 تایی ماهی استوایی</div>
+      <div class="equation" id="equation">1 × 8 = ?</div>
     </section>
 
     <div class="options" id="options"></div>
@@ -327,45 +348,64 @@
     };
 
     let audioCtx = null;
+    function getAudioCtx() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return null;
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
     function playTone(type) {
       if (!state.soundOn) return;
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      if (!audioCtx) audioCtx = new AudioContext();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
 
       if (type === "ok") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.start(now);
-        osc.stop(now + 0.26);
+        // ملودی شاد، بلند و سه‌نتی برای پاسخ درست
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.001, now + i * 0.08);
+          gain.gain.linearRampToValueAtTime(0.42, now + i * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.3);
+        });
       } else {
+        // صدای واضح و بلندتر برای پاسخ اشتباه
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(130, now + 0.22);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.28);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.26);
+        osc.stop(now + 0.34);
       }
     }
 
-    function spawnBurst(x, y, emoji) {
-      for (let i = 0; i < 6; i++) {
+    function dropConfetti() {
+      const icons = ["🎉", "⭐", "✨", "🫧", "🎊", "💙", "💛"];
+      for (let i = 0; i < 28; i++) {
         const el = document.createElement("div");
-        el.className = "particle";
-        el.textContent = emoji;
-        el.style.left = (x + (Math.random() * 90 - 45)) + "px";
-        el.style.top = (y + (Math.random() * 30 - 15)) + "px";
+        el.className = "confetti";
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (1 + Math.random() * 0.9) + "rem";
+        el.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+        el.style.animationDelay = (Math.random() * 0.35) + "s";
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 920);
+        setTimeout(() => el.remove(), 3400);
       }
     }
 
@@ -392,17 +432,22 @@
 
       const fishesEl = document.getElementById("fishes");
       fishesEl.innerHTML = "";
-      const visualCount = Math.min(state.multiplier, 8);
-      for (let i = 0; i < visualCount; i++) {
-        const span = document.createElement("span");
-        span.textContent = cat.icon;
-        fishesEl.appendChild(span);
+      // نمایش دقیق به تعداد دسته‌ها (از ۱ تا ۱۰)
+      for (let i = 0; i < state.multiplier; i++) {
+        const chip = document.createElement("div");
+        chip.className = "group-chip";
+        chip.innerHTML = `<span>${cat.icon}</span><small>8 تایی</small>`;
+        fishesEl.appendChild(chip);
       }
 
-      document.getElementById("categoryLabel").textContent = `دسته: ${cat.name}`;
-      document.getElementById("equation").textContent = `8 × ${state.multiplier} = ?`;
-      document.getElementById("feedback").textContent = "";
-      document.getElementById("feedback").className = "feedback";
+      document.getElementById("categoryLabel").textContent =
+        `${state.multiplier} دسته 8 تایی ${cat.name}`;
+      document.getElementById("equation").textContent =
+        `${state.multiplier} × 8 = ?`;
+
+      const feedback = document.getElementById("feedback");
+      feedback.textContent = "";
+      feedback.className = "feedback";
 
       const optionsEl = document.getElementById("options");
       optionsEl.innerHTML = "";
@@ -412,14 +457,14 @@
         btn.className = "opt-btn";
         btn.type = "button";
         btn.textContent = val;
-        btn.addEventListener("click", (e) => handleAnswer(val, btn, e));
+        btn.addEventListener("click", () => handleAnswer(val, btn));
         optionsEl.appendChild(btn);
       });
 
       updateStats();
     }
 
-    function handleAnswer(val, btn, e) {
+    function handleAnswer(val, btn) {
       if (state.locked) return;
       state.locked = true;
 
@@ -434,16 +479,16 @@
         state.score += 10;
         state.streak += 1;
         state.level = Math.floor(state.score / 50) + 1;
-        feedback.textContent = `آفرین! ${state.multiplier} دسته ${cat.name} می‌شود ${state.currentAnswer}.`;
+        feedback.textContent = `آفرین! ${state.multiplier} دسته 8 تایی ${cat.name} می‌شود ${state.currentAnswer}.`;
         feedback.className = "feedback ok";
         void stage.offsetWidth;
         stage.classList.add("pop");
         playTone("ok");
-        spawnBurst(e.clientX || 200, e.clientY || 300, "⭐");
+        dropConfetti();
       } else {
         btn.classList.add("bad");
         state.streak = 0;
-        feedback.textContent = `دوباره تلاش کن؛ ${state.multiplier} دسته ${cat.name} برابر ${state.currentAnswer} است.`;
+        feedback.textContent = `دوباره تلاش کن؛ ${state.multiplier} دسته 8 تایی ${cat.name} برابر ${state.currentAnswer} است.`;
         feedback.className = "feedback bad";
         void stage.offsetWidth;
         stage.classList.add("shake");
@@ -454,7 +499,7 @@
       }
 
       updateStats();
-      setTimeout(renderQuestion, 1150);
+      setTimeout(renderQuestion, 1400);
     }
 
     function updateStats() {
@@ -468,6 +513,7 @@
       const btn = document.getElementById("soundBtn");
       btn.textContent = state.soundOn ? "🔊 صدا روشن" : "🔇 صدا خاموش";
       btn.classList.toggle("off", !state.soundOn);
+      if (state.soundOn) playTone("ok");
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
