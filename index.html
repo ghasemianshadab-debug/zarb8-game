@@ -1,22 +1,25 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" translate="no">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بازی جدول ضرب ۸ • دنیای ماهی‌ها</title>
+  <meta name="google" content="notranslate" />
+  <title>بازی جدول ضرب ۸</title>
   <style>
     :root {
-      --bg-1: #e0f2fe;
-      --bg-2: #f0f9ff;
-      --card: rgba(255, 255, 255, 0.96);
+      --bg-a: #7dd3fc;
+      --bg-b: #c4b5fd;
+      --bg-c: #fde68a;
+      --card: #ffffff;
       --ink: #0f172a;
-      --muted: #475569;
-      --accent: #0284c7;
-      --accent-2: #7c3aed;
+      --muted: #64748b;
+      --primary-a: #2563eb;
+      --primary-b: #7c3aed;
+      --soft-purple: #f3e8ff;
+      --soft-mint: #ecfdf5;
       --ok: #16a34a;
       --bad: #dc2626;
-      --border: #cbd5e1;
-      --shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+      --line: #e2e8f0;
     }
 
     * { box-sizing: border-box; }
@@ -26,513 +29,434 @@
       min-height: 100vh;
       font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
       color: var(--ink);
-      background:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.35), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.28), transparent 42%),
-        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      background: linear-gradient(155deg, var(--bg-a) 0%, var(--bg-b) 52%, var(--bg-c) 100%);
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 18px 14px 36px;
       overflow-x: hidden;
     }
 
-    .app {
+    .shell {
       width: 100%;
-      max-width: 560px;
+      max-width: 520px;
       background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.8);
       border-radius: 28px;
-      box-shadow: var(--shadow);
-      padding: 24px 20px 20px;
-      position: relative;
-      overflow: hidden;
+      padding: 24px 18px 22px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.16);
     }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .badge {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
+    .eyebrow {
+      text-align: center;
+      color: var(--primary-b);
       font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
     }
-
-    .controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .icon-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      border-radius: 12px;
-      padding: 6px 11px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .icon-btn:active { transform: scale(0.96); }
-    .icon-btn.off { opacity: 0.6; background: #f1f5f9; }
 
     h1 {
-      margin: 4px 0 10px;
+      margin: 0 0 16px;
       text-align: center;
-      font-size: 1.65rem;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .cats {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .cat-pill {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .cat-pill.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25);
-    }
-
-    .stage {
-      background: linear-gradient(180deg, #f8fafc, #eff6ff);
-      border: 1px solid #dbeafe;
-      border-radius: 22px;
-      padding: 18px 14px;
-      text-align: center;
-      margin-bottom: 16px;
-      transition: transform 0.25s ease;
-    }
-
-    .stage.shake { animation: shake 0.36s ease; }
-    .stage.pop { animation: pop 0.35s ease; }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-8px); }
-      75% { transform: translateX(8px); }
-    }
-
-    @keyframes pop {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-      100% { transform: scale(1); }
-    }
-
-    .fishes {
-      min-height: 60px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
       font-size: 2rem;
-      margin-bottom: 12px;
+      font-weight: 900;
+      color: #4f46e5;
     }
 
-    .group-chip {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      background: #ffffff;
-      border: 1.5px solid #bae6fd;
-      border-radius: 14px;
-      padding: 5px 9px;
-      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.08);
-      animation: swim 2.6s ease-in-out infinite;
-    }
-
-    .group-chip:nth-child(even) { animation-delay: 0.45s; }
-
-    .group-chip small {
-      font-size: 0.7rem;
+    .salawat-box {
+      background: var(--soft-purple);
+      color: #5b21b6;
+      text-align: center;
       font-weight: 800;
-      color: var(--accent);
-      margin-top: 2px;
+      font-size: 1.05rem;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid #e9d5ff;
+      margin-bottom: 18px;
     }
 
-    @keyframes swim {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-
-    .category-label {
-      display: inline-block;
-      background: #fff;
-      border: 1.5px solid #93c5fd;
-      color: #0369a1;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 0.95rem;
+    .field-label {
+      display: block;
       font-weight: 800;
-      margin-bottom: 10px;
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      outline: none;
+      margin-bottom: 16px;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--primary-a), var(--primary-b));
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28);
+    }
+
+    .footer-meta {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .meta-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 16px;
     }
 
     .equation {
       direction: ltr;
       unicode-bidi: isolate;
-      font-size: 2.25rem;
+      text-align: center;
+      font-size: 2.3rem;
       font-weight: 900;
+      margin: 8px 0 14px;
       letter-spacing: 2px;
-      color: #0f172a;
     }
 
-    .options {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+    .group-banner {
+      background: var(--soft-mint);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 12px 14px;
+      border-radius: 16px;
       margin-bottom: 14px;
     }
 
-    .opt-btn {
-      border: 2px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      border-radius: 18px;
-      padding: 16px 10px;
-      font-size: 1.45rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    .rows-panel {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
-    .opt-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .opt-btn:active { transform: scale(0.97); }
-    .opt-btn.ok { background: #dcfce7; border-color: var(--ok); color: #14532d; }
-    .opt-btn.bad { background: #fee2e2; border-color: var(--bad); color: #7f1d1d; }
+    .fish-row {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 1.55rem;
+      line-height: 1;
+    }
 
-    .feedback {
-      min-height: 28px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 0.96rem;
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
       margin-bottom: 12px;
     }
 
-    .feedback.ok { color: var(--ok); }
-    .feedback.bad { color: var(--bad); }
+    .choice-btn {
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 8px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      font-family: inherit;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
 
-    .stats {
+    .choice-btn:active:not(:disabled) { transform: scale(0.97); }
+    .choice-btn.wrong {
+      background: #fef2f2;
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+    .choice-btn.right {
+      background: #f0fdf4;
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .msg {
+      min-height: 28px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+    }
+    .msg.bad { color: var(--bad); }
+    .msg.ok { color: var(--ok); }
+
+    .actions-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 12px;
-      font-size: 0.92rem;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      font-family: inherit;
       font-weight: 700;
-      color: var(--muted);
-    }
-
-    .footer-note {
-      margin-top: 12px;
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.8;
-    }
-
-    .creator {
-      font-weight: 800;
-      color: var(--accent);
+      cursor: pointer;
     }
 
     .confetti {
       position: fixed;
-      top: -20px;
+      top: -24px;
+      font-size: 1.4rem;
       pointer-events: none;
       z-index: 9999;
-      font-size: 1.35rem;
-      animation: fallDown linear forwards;
+      animation: fall linear forwards;
     }
 
-    @keyframes fallDown {
-      0% {
-        transform: translateY(-20px) rotate(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(105vh) rotate(540deg);
-        opacity: 0.15;
-      }
+    @keyframes fall {
+      to { transform: translateY(108vh) rotate(540deg); opacity: 0.1; }
     }
+
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <main class="app">
-    <div class="topbar">
-      <span class="badge">جدول ضرب ۸ • دنیای ماهی‌ها</span>
-      <div class="controls">
-        <button id="soundBtn" class="icon-btn" type="button">🔊 صدا روشن</button>
-        <button id="resetBtn" class="icon-btn" type="button">↻ شروع مجدد</button>
-      </div>
+  <div class="shell" id="startScreen">
+    <div class="eyebrow">آموزش همراه با بازی</div>
+    <h1>بازی جدول ضرب ۸</h1>
+    <div class="salawat-box">هدیه به امام زمان (عج) صلوات</div>
+    <label class="field-label" for="studentInput">نام دانش‌آموز</label>
+    <input id="studentInput" class="name-input" type="text" placeholder="نام خود را بنویسید..." />
+    <button id="startBtn" class="start-btn" type="button">شروع بازی</button>
+    <div class="footer-meta">طراح: شاداب قاسمیان • نسخه v6</div>
+  </div>
+
+  <div class="shell hidden" id="gameScreen">
+    <div class="eyebrow">آموزش همراه با بازی</div>
+    <h1>بازی جدول ضرب ۸</h1>
+    <div class="salawat-box">هدیه به امام زمان (عج) صلوات</div>
+
+    <div class="meta-bar">
+      <div id="studentLabel">دانش‌آموز: مهمان</div>
+      <div id="questionLabel">سؤال ۱ از ۱۰</div>
+      <div id="scoreLabel">امتیاز: ۰</div>
     </div>
 
-    <h1>بازی ضرب ۸</h1>
+    <div class="equation" id="equationText">۵ × ۸ =</div>
+    <div class="group-banner" id="groupBanner">۵ دسته ۸ تایی بادکنک‌ماهی</div>
 
-    <div class="cats" id="catsBar">
-      <button class="cat-pill active" data-cat="all" type="button">همه دسته‌ها</button>
-      <button class="cat-pill" data-cat="tropical" type="button">ماهی استوایی</button>
-      <button class="cat-pill" data-cat="puffer" type="button">بادکنک‌ماهی</button>
-      <button class="cat-pill" data-cat="octopus" type="button">هشت‌پا</button>
+    <div class="rows-panel" id="rowsPanel"></div>
+
+    <div class="choices" id="choicesBox"></div>
+    <div class="msg" id="msgBox"></div>
+
+    <div class="actions-row">
+      <button id="soundToggle" class="mini-btn" type="button">🔊 صدا روشن</button>
+      <button id="restartBtn" class="mini-btn" type="button">↻ شروع مجدد</button>
     </div>
 
-    <section class="stage" id="stage">
-      <div class="fishes" id="fishes"></div>
-      <div class="category-label" id="categoryLabel">1 دسته 8 تایی ماهی استوایی</div>
-      <div class="equation" id="equation">1 × 8 = ?</div>
-    </section>
-
-    <div class="options" id="options"></div>
-    <div class="feedback" id="feedback"></div>
-
-    <div class="stats">
-      <span id="levelText">مرحله: 1</span>
-      <span id="streakText">رکورد متوالی: 0</span>
-      <span id="scoreText">امتیاز: 0</span>
-    </div>
-
-    <div class="footer-note">
-      <div>هدیه به امام زمان (عج) صلوات</div>
-      <div class="creator">طراحی و توسعه: شاداب قاسمیان</div>
-    </div>
-  </main>
+    <div class="footer-meta">طراح: شاداب قاسمیان • نسخه v6</div>
+  </div>
 
   <script>
-    const CATEGORIES = {
-      tropical: { name: "ماهی استوایی", icon: "🐠" },
-      puffer:   { name: "بادکنک‌ماهی", icon: "🐡" },
-      octopus:  { name: "هشت‌پا", icon: "🐙" }
-    };
+    const FA_DIGITS = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+    const toFa = (n) => String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+
+    const FISH_TYPES = [
+      { name: "بادکنک‌ماهی", icon: "🐡" },
+      { name: "ماهی استوایی", icon: "🐠" },
+      { name: "ماهی آبی", icon: "🐟" }
+    ];
 
     const state = {
-      multiplier: 1,
+      student: "مهمان",
+      questionIndex: 1,
+      totalQuestions: 10,
       score: 0,
-      streak: 0,
-      level: 1,
-      category: "all",
-      soundOn: true,
-      locked: false,
-      currentAnswer: 8,
-      currentCatKey: "tropical"
+      multiplier: 5,
+      answer: 40,
+      solved: false,
+      wrongOnCurrent: false,
+      soundOn: true
     };
 
     let audioCtx = null;
-    function getAudioCtx() {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return null;
-      if (!audioCtx) audioCtx = new AudioContext();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      return audioCtx;
-    }
-
-    function playTone(type) {
+    function playFeedback(kind) {
       if (!state.soundOn) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
 
-      if (type === "ok") {
-        // ملودی شاد، بلند و سه‌نتی برای پاسخ درست
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now + i * 0.08);
-          gain.gain.setValueAtTime(0.001, now + i * 0.08);
-          gain.gain.linearRampToValueAtTime(0.42, now + i * 0.08 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.3);
-        });
-      } else {
-        // صدای واضح و بلندتر برای پاسخ اشتباه
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(120, now + 0.28);
-        gain.gain.setValueAtTime(0.32, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      const now = audioCtx.currentTime;
+      const seq = kind === "ok" ? [523.25, 659.25, 783.99, 1046.5] : [230, 140];
+      seq.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = kind === "ok" ? "triangle" : "sawtooth";
+        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+        gain.gain.setValueAtTime(0.32, now + i * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.24);
         osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.34);
-      }
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.25);
+      });
     }
 
     function dropConfetti() {
-      const icons = ["🎉", "⭐", "✨", "🫧", "🎊", "💙", "💛"];
-      for (let i = 0; i < 28; i++) {
+      const icons = ["🎉", "⭐", "✨", "🎊", "💙"];
+      for (let i = 0; i < 30; i++) {
         const el = document.createElement("div");
         el.className = "confetti";
-        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.textContent = icons[i % icons.length];
         el.style.left = Math.random() * 100 + "vw";
-        el.style.fontSize = (1 + Math.random() * 0.9) + "rem";
-        el.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
-        el.style.animationDelay = (Math.random() * 0.35) + "s";
+        el.style.animationDuration = (1.4 + Math.random() * 1.2) + "s";
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 3400);
+        setTimeout(() => el.remove(), 2800);
       }
     }
 
-    function buildChoices(correct) {
-      const set = new Set([correct]);
-      const pool = [8, 16, 24, 32, 40, 48, 56, 64, 72, 80];
-      while (set.size < 4) {
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        if (pick !== correct) set.add(pick);
+    function buildOptions(correct) {
+      const pool = new Set([correct]);
+      const offsets = [-16, -8, 8, 16, 24, -24];
+      for (const off of offsets.sort(() => Math.random() - 0.5)) {
+        const cand = correct + off;
+        if (cand >= 8 && cand <= 80 && pool.size < 3) pool.add(cand);
       }
-      return Array.from(set).sort(() => Math.random() - 0.5);
+      while (pool.size < 3) {
+        const rand = (Math.floor(Math.random() * 10) + 1) * 8;
+        if (rand !== correct) pool.add(rand);
+      }
+      return Array.from(pool).sort(() => Math.random() - 0.5);
     }
 
     function renderQuestion() {
-      state.locked = false;
-      const keys = Object.keys(CATEGORIES);
-      state.currentCatKey = state.category === "all"
-        ? keys[Math.floor(Math.random() * keys.length)]
-        : state.category;
+      state.solved = false;
+      state.wrongOnCurrent = false;
 
-      const cat = CATEGORIES[state.currentCatKey];
-      state.multiplier = Math.floor(Math.random() * 10) + 1;
-      state.currentAnswer = state.multiplier * 8;
+      const fish = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+      state.multiplier = Math.floor(Math.random() * 9) + 1;
+      state.answer = state.multiplier * 8;
 
-      const fishesEl = document.getElementById("fishes");
-      fishesEl.innerHTML = "";
-      // نمایش دقیق به تعداد دسته‌ها (از ۱ تا ۱۰)
-      for (let i = 0; i < state.multiplier; i++) {
-        const chip = document.createElement("div");
-        chip.className = "group-chip";
-        chip.innerHTML = `<span>${cat.icon}</span><small>8 تایی</small>`;
-        fishesEl.appendChild(chip);
+      document.getElementById("studentLabel").textContent = `دانش‌آموز: ${state.student}`;
+      document.getElementById("questionLabel").textContent =
+        `سؤال ${toFa(state.questionIndex)} از ${toFa(state.totalQuestions)}`;
+      document.getElementById("scoreLabel").textContent = `امتیاز: ${toFa(state.score)}`;
+
+      document.getElementById("equationText").textContent = `${toFa(state.multiplier)} × ۸ =`;
+      document.getElementById("groupBanner").textContent =
+        `${toFa(state.multiplier)} دسته ۸ تایی ${fish.name}`;
+
+      const rowsPanel = document.getElementById("rowsPanel");
+      rowsPanel.innerHTML = "";
+      for (let r = 0; r < state.multiplier; r++) {
+        const row = document.createElement("div");
+        row.className = "fish-row";
+        row.textContent = fish.icon.repeat(8);
+        rowsPanel.appendChild(row);
       }
 
-      document.getElementById("categoryLabel").textContent =
-        `${state.multiplier} دسته 8 تایی ${cat.name}`;
-      document.getElementById("equation").textContent =
-        `${state.multiplier} × 8 = ?`;
+      const msgBox = document.getElementById("msgBox");
+      msgBox.textContent = "";
+      msgBox.className = "msg";
 
-      const feedback = document.getElementById("feedback");
-      feedback.textContent = "";
-      feedback.className = "feedback";
-
-      const optionsEl = document.getElementById("options");
-      optionsEl.innerHTML = "";
-
-      buildChoices(state.currentAnswer).forEach((val) => {
+      const choicesBox = document.getElementById("choicesBox");
+      choicesBox.innerHTML = "";
+      buildOptions(state.answer).forEach((val) => {
         const btn = document.createElement("button");
-        btn.className = "opt-btn";
+        btn.className = "choice-btn";
         btn.type = "button";
-        btn.textContent = val;
-        btn.addEventListener("click", () => handleAnswer(val, btn));
-        optionsEl.appendChild(btn);
+        btn.textContent = toFa(val);
+        btn.addEventListener("click", () => onSelect(val, btn));
+        choicesBox.appendChild(btn);
       });
-
-      updateStats();
     }
 
-    function handleAnswer(val, btn) {
-      if (state.locked) return;
-      state.locked = true;
+    function onSelect(val, btn) {
+      if (state.solved || btn.disabled) return;
+      const msgBox = document.getElementById("msgBox");
 
-      const stage = document.getElementById("stage");
-      const feedback = document.getElementById("feedback");
-      const cat = CATEGORIES[state.currentCatKey];
-
-      stage.classList.remove("shake", "pop");
-
-      if (val === state.currentAnswer) {
-        btn.classList.add("ok");
-        state.score += 10;
-        state.streak += 1;
-        state.level = Math.floor(state.score / 50) + 1;
-        feedback.textContent = `آفرین! ${state.multiplier} دسته 8 تایی ${cat.name} می‌شود ${state.currentAnswer}.`;
-        feedback.className = "feedback ok";
-        void stage.offsetWidth;
-        stage.classList.add("pop");
-        playTone("ok");
+      if (val === state.answer) {
+        state.solved = true;
+        btn.classList.add("right");
+        document.querySelectorAll(".choice-btn").forEach((b) => { b.disabled = true; });
+        if (!state.wrongOnCurrent) state.score += 10;
+        msgBox.textContent = `آفرین! ${toFa(state.multiplier)} × ۸ = ${toFa(state.answer)}`;
+        msgBox.className = "msg ok";
+        playFeedback("ok");
         dropConfetti();
+
+        setTimeout(() => {
+          if (state.questionIndex < state.totalQuestions) {
+            state.questionIndex += 1;
+          } else {
+            state.questionIndex = 1;
+            state.score = 0;
+          }
+          renderQuestion();
+        }, 1250);
       } else {
-        btn.classList.add("bad");
-        state.streak = 0;
-        feedback.textContent = `دوباره تلاش کن؛ ${state.multiplier} دسته 8 تایی ${cat.name} برابر ${state.currentAnswer} است.`;
-        feedback.className = "feedback bad";
-        void stage.offsetWidth;
-        stage.classList.add("shake");
-        playTone("bad");
-        document.querySelectorAll(".opt-btn").forEach((el) => {
-          if (Number(el.textContent) === state.currentAnswer) el.classList.add("ok");
-        });
+        state.wrongOnCurrent = true;
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        msgBox.textContent = "دوباره تلاش کن؛ تا جواب درست را نزنی به سؤال بعدی نمی‌رویم.";
+        msgBox.className = "msg bad";
+        playFeedback("bad");
       }
-
-      updateStats();
-      setTimeout(renderQuestion, 1400);
     }
 
-    function updateStats() {
-      document.getElementById("levelText").textContent = `مرحله: ${state.level}`;
-      document.getElementById("streakText").textContent = `رکورد متوالی: ${state.streak}`;
-      document.getElementById("scoreText").textContent = `امتیاز: ${state.score}`;
-    }
-
-    document.getElementById("soundBtn").addEventListener("click", () => {
-      state.soundOn = !state.soundOn;
-      const btn = document.getElementById("soundBtn");
-      btn.textContent = state.soundOn ? "🔊 صدا روشن" : "🔇 صدا خاموش";
-      btn.classList.toggle("off", !state.soundOn);
-      if (state.soundOn) playTone("ok");
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
+    document.getElementById("startBtn").addEventListener("click", () => {
+      const typed = document.getElementById("studentInput").value.trim();
+      state.student = typed || "مهمان";
+      state.questionIndex = 1;
       state.score = 0;
-      state.streak = 0;
-      state.level = 1;
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
       renderQuestion();
     });
 
-    document.querySelectorAll(".cat-pill").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        document.querySelectorAll(".cat-pill").forEach((p) => p.classList.remove("active"));
-        pill.classList.add("active");
-        state.category = pill.dataset.cat;
-        renderQuestion();
-      });
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
     });
 
-    renderQuestion();
+    document.getElementById("soundToggle").addEventListener("click", (e) => {
+      state.soundOn = !state.soundOn;
+      e.target.textContent = state.soundOn ? "🔊 صدا روشن" : "🔇 صدا خاموش";
+      if (state.soundOn) playFeedback("ok");
+    });
   </script>
 </body>
 </html>
